@@ -181,7 +181,7 @@
   .mark-ok { color: var(--green); font-weight: 700; }
   .mark-no { color: var(--red); font-weight: 700; }
   .mark-na { color: #a3acb6; }
-  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-3); padding: 12px 16px; border-top: 1px solid var(--line); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-3); padding: 12px 16px; border-top: 1px solid var(--line); }
   .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); gap: 12px; flex-wrap: wrap; }
   .panel-head h2 { font-size: 16px; margin: 0; }
   .panel-head .hint { font-size: 13px; color: var(--ink-3); }
@@ -275,6 +275,71 @@
   table.history { width: 100%; border-collapse: collapse; font-size: 14px; }
   .history th, .history td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
   .history th { color: var(--ink-3); font-weight: 600; font-size: 13px; }
+  /* ---------- 學生端手機版（#v-mobile） ---------- */
+  #v-mobile { background: #e9edf2; padding: 24px 12px 40px; }
+  .m-app {
+    max-width: 420px; margin: 0 auto; background: var(--bg); border-radius: 28px; overflow: hidden;
+    box-shadow: 0 0 0 10px #1c2430, 0 20px 50px rgba(0,0,0,.25); font-size: 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .m-app .m-top {
+    background: var(--primary); color: #fff; padding: 16px 16px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .m-app .m-top h1 { font-size: 18px; margin: 0; }
+  .m-app .m-top .who { font-size: 13px; opacity: .85; text-align: right; line-height: 1.3; }
+  .m-app main { padding: 14px 14px 28px; min-height: 640px; }
+  .m-app .btn { font-weight: 600; border-radius: 10px; padding: 12px 14px; min-height: 46px; font-size: 16px; }
+  .m-app .btn:active:not(:disabled) { transform: scale(.98); }
+  .m-app .btn-block { width: 100%; margin-top: 10px; }
+  .m-app .btn-primary:disabled { background: #6f8fbb; }
+  .m-app .btn-checkin.is-busy:disabled { background: #6f8fbb; color: #fff; }
+
+  .m-app .perm-banner {
+    display: flex; gap: 10px; border-radius: 14px; padding: 14px; margin-bottom: 14px; font-size: 14px;
+    border: 1px solid var(--line); background: #fff;
+  }
+  .m-app .perm-banner[hidden] { display: none; }
+  .m-app .perm-banner b { font-size: 15px; }
+  .m-app .perm-banner p { margin: 2px 0 0; color: var(--ink-2); }
+  .m-app .perm-banner ol { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
+  .m-app .perm-banner li { margin-bottom: 3px; }
+  .m-app .perm-banner > div { flex: 1; min-width: 0; }
+  .m-app .perm-icon { font-size: 20px; line-height: 1.3; }
+  .m-app .perm-ask { background: var(--primary-soft); border-color: #c9daf1; }
+  .m-app .perm-ok { background: var(--green-soft); border-color: #c4e3d0; padding: 10px 14px; }
+  .m-app .perm-denied { background: var(--red-soft); border-color: #f3c9c5; }
+  .m-app .perm-denied b { color: var(--red); }
+  .m-app .perm-err { color: var(--red) !important; }
+
+  .m-app .m-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 1px 2px rgba(20,30,45,.05);
+  }
+  .m-app .m-card h2 { font-size: 17px; margin: 0; }
+  .m-app .meta { color: var(--ink-3); font-size: 13.5px; margin-top: 4px; }
+  .m-app .actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 14px; }
+  .m-app .card-msg { display: block; margin-top: 12px; border-radius: 10px; padding: 9px 12px; font-size: 14px; }
+  .m-app .card-msg[hidden] { display: none; }
+  .m-app .card-msg small { display: block; font-size: 12px; opacity: .8; margin-top: 2px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .m-app .card-msg-info { background: var(--primary-soft); color: var(--primary); }
+  .m-app .card-msg-error { background: var(--red-soft); color: var(--red); }
+  .m-app .card-msg-ok { background: var(--green-soft); color: var(--green); }
+  .m-app .m-card.archived { background: #eceef1; box-shadow: none; }
+  .m-app .m-card.archived h2, .m-app .m-card.archived .meta { color: #7a838d; }
+  .m-app .section-title { font-size: 13px; margin: 22px 2px 10px; }
+
+  /* 在真的手機上開啟時：手機版填滿畫面、預覽列可左右滑動 */
+  @media (max-width: 600px) {
+    .demo-bar { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+    .demo-group { flex-wrap: nowrap; }
+    #v-mobile { padding: 0; background: var(--bg); }
+    .m-app { max-width: none; border-radius: 0; box-shadow: none; }
+    .page { padding: 20px 14px 40px; }
+    .app-header { padding: 0 14px; }
+    .page-head { flex-direction: column; align-items: flex-start; }
+  }
+
   .pill { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 99px; }
   .pill-ok { background: var(--green-soft); color: var(--green); }
   .pill-no { background: var(--red-soft); color: var(--red); }
@@ -292,7 +357,7 @@
   <div class="demo-group"><span>學生</span>
     <button data-go="student">我的課程</button>
     <button data-go="student-history">紀錄浮窗</button>
-    <a class="demo-link" href="student-mobile.html">手機版簽到 ↗</a>
+    <button data-go="mobile">手機版簽到</button>
   </div>
   <div class="demo-group"><span>教師</span>
     <button data-go="teacher">課程首頁</button>
@@ -455,6 +520,79 @@
         <button class="btn btn-outline" type="button">關閉</button>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ 學生：手機版簽到（含定位權限） ============ -->
+<section class="view" id="v-mobile">
+  <div class="m-app" data-attendance-page>
+    <header class="m-top">
+      <h1>我的課程</h1>
+      <div class="who">王小明<br>113403001</div>
+    </header>
+    <main>
+      <!-- 定位權限提示，內容由 js/attendance-page.js 依權限狀態產生 -->
+      <section class="perm-banner" data-permission-banner hidden aria-live="polite"></section>
+
+      <!-- 開放中、尚未簽到：按下會向手機索取定位 -->
+      <article class="m-card" data-session-id="101">
+        <div class="card-top">
+          <div>
+            <h2>系統分析與設計</h2>
+            <div class="meta">陳老師 · 工程二館 E2-215</div>
+          </div>
+          <span class="badge badge-open">點名中</span>
+        </div>
+        <div class="card-msg" data-card-msg hidden></div>
+        <div class="actions">
+          <button class="btn btn-checkin" type="button" data-checkin>簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+
+      <article class="m-card">
+        <div class="card-top">
+          <div>
+            <h2>資料結構</h2>
+            <div class="meta">林老師 · 工程五館 E6-A203</div>
+          </div>
+          <span class="badge badge-open">點名中</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-checkin is-done" type="button" disabled>✓ 已簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+
+      <article class="m-card">
+        <div class="card-top">
+          <div>
+            <h2>統計學</h2>
+            <div class="meta">張老師 · 管理二館 I2-102</div>
+          </div>
+          <span class="badge badge-idle">未開放</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-checkin is-idle" type="button" disabled>簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+
+      <div class="section-title">已封存課程</div>
+      <article class="m-card archived">
+        <div class="card-top">
+          <div>
+            <h2>程式設計（二）</h2>
+            <div class="meta">吳老師 · 114 學年度上學期</div>
+          </div>
+          <span class="badge badge-archived">已封存</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-checkin is-idle" type="button" disabled>簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+    </main>
   </div>
 </section>
 
@@ -827,6 +965,7 @@
     'login-fail':     { view: 'login', cls: 'fail' },
     'student':        { view: 'student' },
     'student-history':{ view: 'student', modal: 'm-history' },
+    'mobile':         { view: 'mobile' },
     'teacher':        { view: 'teacher' },
     'teacher-create': { view: 'teacher', modal: 'm-create' },
     'teacher-open':   { view: 'teacher', modal: 'm-open' },
@@ -852,7 +991,10 @@
     location.hash = b.dataset.go;
   }));
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
-  go(location.hash.slice(1) || 'login');
+  // 用手機開啟、網址沒指定頁面時，直接顯示手機版簽到
+  var narrow = window.matchMedia('(max-width: 600px)').matches;
+  go(location.hash.slice(1) || (narrow ? 'mobile' : 'login'));
 </script>
+<script src="js/attendance-page.js"></script>
 </body>
 </html>

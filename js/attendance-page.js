@@ -254,6 +254,7 @@
   window.LocationError = LocationError;
 
   document.addEventListener('DOMContentLoaded', function () {
-    window.attendancePage = new AttendancePage(document.body);
+    var root = document.querySelector('[data-attendance-page]') || document.body;
+    window.attendancePage = new AttendancePage(root);
   });
 })();
