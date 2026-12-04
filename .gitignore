@@ -1,0 +1,54 @@
+# ---- 課程資料與報告（老師註明勿轉發，不放進公開 repo）----
+*.docx
+*.pptx
+*.pdf
+~$*
+
+# ---- Claude Code 個人設定（launch.json 保留）----
+.claude/settings.local.json
+
+# ---- 密鑰與環境設定（NCU Portal OAuth 的 client secret 等）----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Java 後端建置產物 ----
+*.class
+*.jar
+*.war
+target/
+build/
+out/
+bin/
+.gradle/
+hs_err_pid*
+
+# ---- 資料庫檔案（本機測試用）----
+*.db
+*.sqlite
+*.h2.db
+*.mv.db
+*.trace.db
+
+# ---- Node / 前端 ----
+node_modules/
+npm-debug.log*
+
+# ---- 編輯器 / IDE ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ---- 作業系統 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 其他 ----
+*.log
+*.tmp

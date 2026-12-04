@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課堂點名系統 · 介面原型</title>
+<style>
+  :root {
+    --ink: #1c2733;
+    --ink-2: #4a5866;
+    --ink-3: #7b8794;
+    --line: #dde3ea;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1f4e8c;
+    --primary-hover: #183f72;
+    --primary-soft: #e8f0fb;
+    --green: #2e7d4f;
+    --green-soft: #e6f4ec;
+    --red: #b3261e;
+    --red-soft: #fdecea;
+    --amber: #8a5a00;
+    --amber-soft: #fff4dc;
+    --gray-btn: #e4e8ed;
+    --gray-text: #8b96a2;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20,30,45,.06), 0 4px 14px rgba(20,30,45,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* ---------- 預覽切換列（僅供看各頁樣子，不屬於系統） ---------- */
+  .demo-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: #10161d; color: #cfd7e0;
+    padding: 8px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    font-size: 13px;
+  }
+  .demo-bar strong { color: #fff; font-weight: 600; margin-right: 4px; }
+  .demo-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .demo-group > span { color: #7f8b98; margin-right: 2px; }
+  .demo-bar button {
+    font: inherit; color: #cfd7e0; background: #1e2833;
+    border: 1px solid #2c3a48; border-radius: 6px; padding: 3px 9px; cursor: pointer;
+  }
+  .demo-bar button:hover { background: #2a3746; color: #fff; }
+  .demo-link { color: #9cc0f0; text-decoration: none; padding: 3px 6px; }
+  .demo-link:hover { color: #fff; text-decoration: underline; }
+  .demo-bar button.active { background: #3b6fb6; border-color: #3b6fb6; color: #fff; }
+
+  /* ---------- 共用元件 ---------- */
+  .view { display: none; min-height: calc(100vh - 44px); }
+  .view.show { display: block; }
+
+  .btn {
+    font: inherit; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 8px; border: 1px solid transparent;
+    padding: 8px 16px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s, box-shadow .15s, transform .05s;
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:focus-visible { outline: 3px solid #9cc0f0; outline-offset: 1px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn-outline:hover { background: #f2f5f8; border-color: #c9d2dc; }
+  .btn-ghost { background: transparent; color: var(--ink-2); }
+  .btn-ghost:hover { background: #eef1f5; color: var(--ink); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #951f18; }
+  .btn-danger-outline { background: #fff; color: var(--red); border-color: #efc2be; }
+  .btn-danger-outline:hover { background: var(--red-soft); }
+  .btn-sm { padding: 5px 11px; font-size: 13.5px; }
+  .btn:disabled { cursor: not-allowed; }
+
+  /* 簽到按鈕的四種狀態 */
+  .btn-checkin { background: var(--primary); color: #fff; }
+  .btn-checkin:hover { background: var(--primary-hover); }
+  .btn-checkin.is-idle:disabled { background: var(--gray-btn); color: var(--gray-text); }
+  .btn-checkin.is-done:disabled { background: var(--green); color: #fff; }
+
+  .app-header {
+    background: #fff; border-bottom: 1px solid var(--line);
+    padding: 0 28px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--primary);
+    color: #fff; display: grid; place-items: center; font-size: 15px;
+  }
+  .user { display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 14px; }
+  .role-tag {
+    font-size: 12px; padding: 2px 8px; border-radius: 99px;
+    background: var(--primary-soft); color: var(--primary); font-weight: 600;
+  }
+
+  .page { max-width: 1120px; margin: 0 auto; padding: 28px 28px 60px; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .page-head h1 { font-size: 24px; margin: 0; }
+  .page-head p { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
+  .crumb { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+  .crumb a { color: var(--primary); text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+
+  .course-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px 18px 16px;
+    display: flex; flex-direction: column; gap: 12px; min-height: 190px;
+  }
+  .course-card h3 { margin: 0; font-size: 17px; }
+  .course-meta { color: var(--ink-3); font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+  .badge-open { background: var(--green-soft); color: var(--green); }
+  .badge-idle { background: #eef1f5; color: var(--ink-3); }
+  .badge-archived { background: #e7e9ec; color: #6b7480; }
+  .card-actions { margin-top: auto; display: flex; gap: 8px; }
+  .card-actions .btn { flex: 1; }
+  .card-msg {
+    font-size: 13px; border-radius: 8px; padding: 7px 10px;
+    background: var(--red-soft); color: var(--red);
+    display: flex; gap: 6px; align-items: flex-start;
+  }
+  .course-card.archived { background: #eceef1; box-shadow: none; color: #7a838d; }
+  .course-card.archived h3 { color: #6b7480; }
+
+  .add-card {
+    border: 2px dashed #c3ccd7; border-radius: var(--radius); background: transparent;
+    min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; color: var(--ink-3); font: inherit; cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .add-card:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .add-card .plus { font-size: 40px; line-height: 1; font-weight: 300; }
+
+  .section-title { font-size: 14px; color: var(--ink-3); font-weight: 600; margin: 30px 0 12px; }
+  .note {
+    font-size: 13px; color: var(--ink-3); margin-top: 22px;
+    border-left: 3px solid var(--line); padding-left: 10px;
+  }
+
+  /* ---------- 登入頁 ---------- */
+  .login-wrap { min-height: calc(100vh - 44px); display: grid; place-items: center; padding: 30px; }
+  .login-card {
+    width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--line);
+    border-radius: 16px; box-shadow: var(--shadow); padding: 36px 32px 28px; text-align: center;
+  }
+  .login-card .brand-mark { width: 52px; height: 52px; font-size: 24px; border-radius: 14px; margin: 0 auto 14px; }
+  .login-card h1 { font-size: 22px; margin: 0 0 6px; }
+  .login-card p { color: var(--ink-3); margin: 0 0 24px; font-size: 14px; }
+  .login-card .btn { width: 100%; padding: 12px; font-size: 15.5px; }
+  .login-foot { margin-top: 18px; font-size: 12.5px; color: var(--ink-3); }
+  .alert {
+    text-align: left; font-size: 13.5px; border-radius: 10px; padding: 10px 12px; margin-bottom: 18px;
+    background: var(--red-soft); color: var(--red); border: 1px solid #f3c9c5; display: none;
+  }
+  .view.fail .alert { display: block; }
+
+  /* ---------- 點名表 ---------- */
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .table-wrap { overflow-x: auto; }
+  table.sheet { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .sheet th, .sheet td { border-bottom: 1px solid var(--line); padding: 10px 14px; text-align: center; white-space: nowrap; }
+  .sheet th { background: #f7f9fb; font-weight: 600; color: var(--ink-2); font-size: 13.5px; }
+  .sheet th.left, .sheet td.left { text-align: left; }
+  .sheet tbody tr:hover { background: #fafbfd; }
+  .sheet th .sub { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-3); }
+  .mark-ok { color: var(--green); font-weight: 700; }
+  .mark-no { color: var(--red); font-weight: 700; }
+  .mark-na { color: #a3acb6; }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-3); padding: 12px 16px; border-top: 1px solid var(--line); }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); gap: 12px; flex-wrap: wrap; }
+  .panel-head h2 { font-size: 16px; margin: 0; }
+  .panel-head .hint { font-size: 13px; color: var(--ink-3); }
+
+  .edit-banner {
+    background: var(--amber-soft); color: var(--amber); border: 1px solid #f0dcaa;
+    border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .icon-btn {
+    font: inherit; border: 1px solid transparent; background: transparent; cursor: pointer;
+    width: 26px; height: 26px; border-radius: 6px; display: inline-grid; place-items: center;
+    color: var(--ink-3); font-size: 14px; line-height: 1;
+  }
+  .icon-btn:hover { background: var(--red-soft); color: var(--red); border-color: #f3c9c5; }
+  .th-edit { display: inline-flex; align-items: center; gap: 4px; }
+  /* 軟刪除：已移出的學生列 */
+  .sheet tr.removed td { background: #f6f7f9; color: #9aa3ad; }
+  .sheet tr.removed td.name-cell span.n { text-decoration: line-through; }
+  .sheet tr.removed .mark-ok, .sheet tr.removed .mark-no { color: #aab2bb; }
+  .tag-removed {
+    font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px;
+    background: #e7e9ec; color: #6b7480; margin-left: 6px; text-decoration: none;
+  }
+  .restore-btn {
+    font: inherit; font-size: 12.5px; border: 1px solid var(--line); background: #fff; color: var(--primary);
+    border-radius: 6px; padding: 2px 8px; cursor: pointer;
+  }
+  .restore-btn:hover { background: var(--primary-soft); border-color: #b9cdea; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .add-row td { padding: 8px 14px; }
+  .add-row-btn {
+    font: inherit; width: 100%; border: 1.5px dashed #c3ccd7; background: #fbfcfd; color: var(--ink-3);
+    border-radius: 8px; padding: 8px; cursor: pointer;
+  }
+  .add-row-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+  /* ---------- 浮動視窗 ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(16, 24, 36, .45);
+    display: none; align-items: center; justify-content: center; padding: 24px; z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 460px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25); overflow: hidden;
+  }
+  .modal.wide { max-width: 560px; }
+  .modal-head { padding: 18px 20px 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .modal-head h2 { margin: 0; font-size: 18px; }
+  .modal-head p { margin: 4px 0 0; color: var(--ink-3); font-size: 13.5px; }
+  .modal-close { font-size: 20px; color: var(--ink-3); }
+  .modal-close:hover { background: #eef1f5; color: var(--ink); border-color: transparent; }
+  .modal-body { padding: 14px 20px 6px; }
+  .modal-foot { padding: 14px 20px 18px; display: flex; justify-content: flex-end; gap: 8px; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; color: var(--ink-2); }
+  .field .help { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+  .input, select.input {
+    font: inherit; width: 100%; border: 1px solid #cbd3dc; border-radius: 8px; padding: 9px 11px; background: #fff; color: var(--ink);
+  }
+  .input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px #d6e4f7; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice label {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer;
+    display: block; font-weight: 400; margin: 0;
+  }
+  .choice label:hover { border-color: #b7c4d3; }
+  .choice input { margin-right: 6px; }
+  .choice label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+  .choice b { color: var(--ink); }
+  .choice small { display: block; color: var(--ink-3); margin-top: 4px; font-size: 12.5px; line-height: 1.5; }
+
+  .dropzone {
+    border: 2px dashed #c3ccd7; border-radius: 10px; padding: 22px; text-align: center; color: var(--ink-3);
+    font-size: 13.5px; margin-bottom: 14px;
+  }
+  .dropzone .btn { margin-top: 8px; }
+
+  .warn-box {
+    background: var(--red-soft); border: 1px solid #f3c9c5; color: #7d1d17;
+    border-radius: 10px; padding: 12px 14px; font-size: 13.5px;
+  }
+  .warn-box dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+  .warn-box dt { color: #9b3c35; }
+  .warn-box dd { margin: 0; font-weight: 600; }
+
+  table.history { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .history th, .history td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  .history th { color: var(--ink-3); font-weight: 600; font-size: 13px; }
+  .pill { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 99px; }
+  .pill-ok { background: var(--green-soft); color: var(--green); }
+  .pill-no { background: var(--red-soft); color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- 預覽切換列：只用來切換頁面看樣子，不屬於系統本身 -->
+<nav class="demo-bar" aria-label="頁面預覽">
+  <strong>頁面預覽</strong>
+  <div class="demo-group"><span>共用</span>
+    <button data-go="login">登入</button>
+    <button data-go="login-fail">登入失敗</button>
+  </div>
+  <div class="demo-group"><span>學生</span>
+    <button data-go="student">我的課程</button>
+    <button data-go="student-history">紀錄浮窗</button>
+    <a class="demo-link" href="student-mobile.html">手機版簽到 ↗</a>
+  </div>
+  <div class="demo-group"><span>教師</span>
+    <button data-go="teacher">課程首頁</button>
+    <button data-go="teacher-create">建立課程</button>
+    <button data-go="teacher-open">開啟點名</button>
+    <button data-go="detail">課程詳情</button>
+    <button data-go="detail-import">匯入名單</button>
+    <button data-go="detail-archive">封存確認</button>
+    <button data-go="edit">編輯模式</button>
+    <button data-go="edit-void">作廢場次</button>
+    <button data-go="edit-remove">移出學生</button>
+  </div>
+</nav>
+
+<!-- ============ 登入 ============ -->
+<section class="view" id="v-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">✓</div>
+      <h1>課堂點名系統</h1>
+      <p>學生與教師皆使用中大 Portal 帳號登入</p>
+      <div class="alert" role="alert">
+        <b>登入失敗</b><br>
+        授權已取消，或 Portal 暫時無法完成登入。請再試一次。
+      </div>
+      <button class="btn btn-primary" type="button">以中大 Portal 登入</button>
+      <div class="login-foot">登入後將依身分進入學生或教師頁面</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 學生：我的課程 ============ -->
+<section class="view" id="v-student">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">✓</div>課堂點名系統</div>
+    <div class="user">
+      <span class="role-tag">學生</span>
+      <span>王小明 · 113403001</span>
+      <button class="btn btn-ghost btn-sm" type="button">登出</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>我的課程</h1>
+        <p>依最近一次成功簽到排序</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- 開放中、已簽到 -->
+      <article class="course-card">
+        <div class="card-top">
+          <h3>系統分析與設計</h3>
+          <span class="badge badge-open">點名中</span>
+        </div>
+        <div class="course-meta">
+          <span>陳老師 · 週三 2–4 節</span>
+          <span>本次教室：工程二館 E2-215</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-checkin is-done" type="button" disabled>✓ 已簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+
+      <!-- 開放中、尚未簽到 -->
+      <article class="course-card">
+        <div class="card-top">
+          <h3>資料結構</h3>
+          <span class="badge badge-open">點名中</span>
+        </div>
+        <div class="course-meta">
+          <span>林老師 · 週一 3–4 節</span>
+          <span>本次教室：工程五館 E6-A203</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-checkin" type="button">簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+
+      <!-- 開放中、簽到失敗（顯示原因，按鈕仍可點） -->
+      <article class="course-card">
+        <div class="card-top">
+          <h3>計算機網路</h3>
+          <span class="badge badge-open">點名中</span>
+        </div>
+        <div class="course-meta">
+          <span>黃老師 · 週四 5–6 節</span>
+          <span>本次教室：國鼎光電大樓 R312</span>
+        </div>
+        <div class="card-msg" role="status">⚠ 你目前位於簽到範圍外</div>
+        <div class="card-actions">
+          <button class="btn btn-checkin" type="button">簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+
+      <!-- 尚未開放 -->
+      <article class="course-card">
+        <div class="card-top">
+          <h3>統計學</h3>
+          <span class="badge badge-idle">未開放</span>
+        </div>
+        <div class="course-meta">
+          <span>張老師 · 週五 1–2 節</span>
+          <span>預設教室：管理二館 I2-102</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-checkin is-idle" type="button" disabled>簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-title">已封存課程</div>
+    <div class="grid">
+      <article class="course-card archived">
+        <div class="card-top">
+          <h3>程式設計（二）</h3>
+          <span class="badge badge-archived">已封存</span>
+        </div>
+        <div class="course-meta">
+          <span>吳老師 · 114 學年度上學期</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-checkin is-idle" type="button" disabled>簽到</button>
+          <button class="btn btn-outline" type="button">紀錄</button>
+        </div>
+      </article>
+    </div>
+
+    <p class="note">簽到按鈕四種狀態：尚未開放（灰、不可點）、開放中尚未簽到（可點）、開放中已簽到（綠「已簽到」、不可點）、場次已結束（灰、不可點）。失敗原因顯示在原課程卡片上。</p>
+  </main>
+
+  <!-- 紀錄浮窗 -->
+  <div class="overlay" id="m-history">
+    <div class="modal wide" role="dialog" aria-label="出席紀錄">
+      <div class="modal-head">
+        <div>
+          <h2>出席紀錄 · 系統分析與設計</h2>
+          <p>王小明 · 113403001</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <table class="history">
+          <thead><tr><th>日期</th><th>結果</th><th>簽到時間</th></tr></thead>
+          <tbody>
+            <tr><td>2026/12/02（三）</td><td><span class="pill pill-ok">已簽到</span></td><td>10:07</td></tr>
+            <tr><td>2026/11/25（三）</td><td><span class="pill pill-ok">已簽到</span></td><td>10:03</td></tr>
+            <tr><td>2026/11/18（三）</td><td><span class="pill pill-no">未簽到</span></td><td>—</td></tr>
+            <tr><td>2026/11/11（三）</td><td><span class="pill pill-ok">已簽到</span></td><td>10:11</td></tr>
+            <tr><td>2026/11/04（三）</td><td><span class="pill pill-ok">已簽到</span></td><td>10:05</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 教師：課程首頁 ============ -->
+<section class="view" id="v-teacher">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">✓</div>課堂點名系統</div>
+    <div class="user">
+      <span class="role-tag">教師</span>
+      <span>陳老師</span>
+      <button class="btn btn-ghost btn-sm" type="button">登出</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>我的授課課程</h1>
+        <p>依最近一次發起點名時間排序</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <button class="add-card" type="button">
+        <span class="plus">＋</span>
+        <span>建立課程</span>
+      </button>
+
+      <article class="course-card">
+        <div class="card-top">
+          <h3>系統分析與設計</h3>
+          <span class="badge badge-open">點名中</span>
+        </div>
+        <div class="course-meta">
+          <span>修課 48 人 · 已簽到 31 人</span>
+          <span>本次教室：工程二館 E2-215</span>
+          <span>開始於 10:00</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-danger-outline" type="button">關閉點名</button>
+          <button class="btn btn-outline" type="button">查看課程</button>
+        </div>
+      </article>
+
+      <article class="course-card">
+        <div class="card-top">
+          <h3>軟體工程</h3>
+          <span class="badge badge-idle">未點名</span>
+        </div>
+        <div class="course-meta">
+          <span>修課 52 人</span>
+          <span>預設教室：工程二館 E2-104</span>
+          <span>上次點名：11/28</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" type="button">開啟點名</button>
+          <button class="btn btn-outline" type="button">查看課程</button>
+        </div>
+      </article>
+
+      <article class="course-card">
+        <div class="card-top">
+          <h3>資訊管理專題</h3>
+          <span class="badge badge-idle">未點名</span>
+        </div>
+        <div class="course-meta">
+          <span>修課 12 人</span>
+          <span>預設教室：管理二館 I2-301</span>
+          <span>尚無點名紀錄</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" type="button">開啟點名</button>
+          <button class="btn btn-outline" type="button">查看課程</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-title">已封存課程</div>
+    <div class="grid">
+      <article class="course-card archived">
+        <div class="card-top">
+          <h3>系統分析與設計</h3>
+          <span class="badge badge-archived">已封存</span>
+        </div>
+        <div class="course-meta">
+          <span>114 學年度上學期 · 修課 45 人</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-outline" type="button">查看課程</button>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- 建立課程 -->
+  <div class="overlay" id="m-create">
+    <div class="modal" role="dialog" aria-label="建立課程">
+      <div class="modal-head">
+        <div>
+          <h2>建立課程</h2>
+          <p>建立後可在課程頁匯入或編輯名單</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="c-name">課程名稱</label>
+          <input class="input" id="c-name" placeholder="例如：系統分析與設計">
+        </div>
+        <div class="field">
+          <label for="c-room">預設教室</label>
+          <select class="input" id="c-room">
+            <option>請選擇教室</option>
+            <option>工程二館 E2-215</option>
+            <option>工程二館 E2-104</option>
+            <option>管理二館 I2-301</option>
+          </select>
+          <div class="help">每次開啟點名時會先帶入預設教室，可再調整</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button">取消</button>
+        <button class="btn btn-primary" type="button">建立課程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 開啟點名 -->
+  <div class="overlay" id="m-open">
+    <div class="modal" role="dialog" aria-label="開啟點名">
+      <div class="modal-head">
+        <div>
+          <h2>開啟點名 · 軟體工程</h2>
+          <p>2026/12/04（五） · 本次名單 52 人</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="o-room">本次上課地點</label>
+          <select class="input" id="o-room">
+            <option selected>工程二館 E2-104（預設教室）</option>
+            <option>工程二館 E2-215</option>
+            <option>管理二館 I2-301</option>
+          </select>
+          <div class="help">已帶入課程預設教室；若今天換教室，請在這裡調整</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button">取消</button>
+        <button class="btn btn-primary" type="button">開始點名</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 教師：課程詳情（查看模式） ============ -->
+<section class="view" id="v-detail">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">✓</div>課堂點名系統</div>
+    <div class="user">
+      <span class="role-tag">教師</span>
+      <span>陳老師</span>
+      <button class="btn btn-ghost btn-sm" type="button">登出</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="crumb"><a href="#" onclick="return false">我的授課課程</a> / 系統分析與設計</div>
+    <div class="page-head">
+      <div>
+        <h1>系統分析與設計</h1>
+        <p>預設教室：工程二館 E2-215 · 目前名單 48 人 · 有效場次 5 次</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-outline" type="button">編輯</button>
+        <button class="btn btn-outline" type="button">匯入</button>
+        <button class="btn btn-outline" type="button">產出報表</button>
+        <button class="btn btn-danger-outline" type="button">封存</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>點名表</h2>
+        <label class="toggle"><input type="checkbox" checked> 顯示已移出的學生</label>
+      </div>
+      <div class="table-wrap">
+        <table class="sheet">
+          <thead>
+            <tr>
+              <th class="left">學號</th><th class="left">姓名</th>
+              <th>11/11</th><th>11/18</th><th>11/25</th>
+              <th>12/02<span class="sub">10:00</span></th>
+              <th>12/02<span class="sub">14:00</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">113403001</td><td class="left">王小明</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td></tr>
+            <tr><td class="left">113403002</td><td class="left">李佳穎</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td></tr>
+            <tr><td class="left">113403015</td><td class="left">陳柏宇</td><td class="mark-no">×</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-no">×</td></tr>
+            <tr><td class="left">113403027</td><td class="left">林怡君</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td></tr>
+            <tr><td class="left">113403033</td><td class="left">黃冠廷</td><td class="mark-na">—</td><td class="mark-na">—</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td></tr>
+            <tr><td class="left">013403041</td><td class="left">張書豪</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td></tr>
+            <tr class="removed"><td class="left">113403052</td><td class="left name-cell"><span class="n">周家豪</span><span class="tag-removed">已移出 11/26</span></td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-na">—</td><td class="mark-na">—</td><td class="mark-na">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span><b class="mark-ok">✓</b> 已簽到</span>
+        <span><b class="mark-no">×</b> 未簽到</span>
+        <span><b class="mark-na">—</b> 當次不在名單（不適用）</span>
+        <span><span class="tag-removed" style="margin:0">已移出</span> 已移出課程，紀錄保留</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- 匯入名單 -->
+  <div class="overlay" id="m-import">
+    <div class="modal wide" role="dialog" aria-label="匯入名單">
+      <div class="modal-head">
+        <div>
+          <h2>匯入修課名單</h2>
+          <p>Excel 欄位：學號、姓名（學號以文字比對，保留前導零）</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="dropzone">
+          把 Excel 檔拖到這裡，或
+          <div><button class="btn btn-outline btn-sm" type="button">選擇檔案</button></div>
+        </div>
+        <div class="field">
+          <label>匯入方式</label>
+          <div class="choice">
+            <label><input type="radio" name="mode" checked><b>合併</b>
+              <small>加入檔案中的學生，原名單中沒出現的學生仍保留</small></label>
+            <label><input type="radio" name="mode"><b>覆蓋</b>
+              <small>以檔案為目前名單，未出現的學生會被移出課程</small></label>
+          </div>
+          <div class="help">兩種方式都會保留既有場次的名單與出席紀錄</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button">取消</button>
+        <button class="btn btn-primary" type="button">匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 封存確認 -->
+  <div class="overlay" id="m-archive">
+    <div class="modal" role="dialog" aria-label="封存課程">
+      <div class="modal-head">
+        <div><h2>封存「系統分析與設計」？</h2></div>
+        <button class="icon-btn modal-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:var(--ink-2);font-size:14px">封存後課程不能再開啟點名。學生端的課程卡片會變成灰色，仍可查看歷史紀錄。</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button">取消</button>
+        <button class="btn btn-danger" type="button">封存課程</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 教師：課程詳情（編輯模式） ============ -->
+<section class="view" id="v-edit">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">✓</div>課堂點名系統</div>
+    <div class="user">
+      <span class="role-tag">教師</span>
+      <span>陳老師</span>
+      <button class="btn btn-ghost btn-sm" type="button">登出</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="crumb"><a href="#" onclick="return false">我的授課課程</a> / 系統分析與設計</div>
+    <div class="page-head">
+      <div>
+        <h1>系統分析與設計</h1>
+        <p>預設教室：工程二館 E2-215 · 目前名單 48 人 · 有效場次 5 次</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" type="button">完成</button>
+      </div>
+    </div>
+
+    <div class="edit-banner">
+      <span>編輯模式：可新增、移出（可復原）學生，或作廢誤開的點名場次。既有出席紀錄會保留。</span>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="sheet">
+          <thead>
+            <tr>
+              <th style="width:44px"></th>
+              <th class="left">學號</th><th class="left">姓名</th>
+              <th><span class="th-edit">11/11 <button class="icon-btn" type="button" title="作廢此場次">⊘</button></span></th>
+              <th><span class="th-edit">11/18 <button class="icon-btn" type="button" title="作廢此場次">⊘</button></span></th>
+              <th><span class="th-edit">11/25 <button class="icon-btn" type="button" title="作廢此場次">⊘</button></span></th>
+              <th><span class="th-edit">12/02 10:00 <button class="icon-btn" type="button" title="作廢此場次">⊘</button></span></th>
+              <th><span class="th-edit">12/02 14:00 <button class="icon-btn" type="button" title="作廢此場次">⊘</button></span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><button class="icon-btn" type="button" title="移出學生">×</button></td><td class="left">113403001</td><td class="left">王小明</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td></tr>
+            <tr><td><button class="icon-btn" type="button" title="移出學生">×</button></td><td class="left">113403002</td><td class="left">李佳穎</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td></tr>
+            <tr><td><button class="icon-btn" type="button" title="移出學生">×</button></td><td class="left">113403015</td><td class="left">陳柏宇</td><td class="mark-no">×</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-no">×</td></tr>
+            <tr><td><button class="icon-btn" type="button" title="移出學生">×</button></td><td class="left">113403027</td><td class="left">林怡君</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td></tr>
+            <tr><td><button class="icon-btn" type="button" title="移出學生">×</button></td><td class="left">113403033</td><td class="left">黃冠廷</td><td class="mark-na">—</td><td class="mark-na">—</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td></tr>
+            <tr><td><button class="icon-btn" type="button" title="移出學生">×</button></td><td class="left">013403041</td><td class="left">張書豪</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-ok">✓</td><td class="mark-ok">✓</td></tr>
+            <tr class="removed"><td><button class="restore-btn" type="button" title="復原學生">復原</button></td><td class="left">113403052</td><td class="left name-cell"><span class="n">周家豪</span><span class="tag-removed">已移出 11/26</span></td><td class="mark-ok">✓</td><td class="mark-no">×</td><td class="mark-na">—</td><td class="mark-na">—</td><td class="mark-na">—</td></tr>
+            <tr class="add-row"><td colspan="8"><button class="add-row-btn" type="button">＋ 新增學生</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- 作廢場次確認 -->
+  <div class="overlay" id="m-void">
+    <div class="modal" role="dialog" aria-label="作廢點名場次">
+      <div class="modal-head">
+        <div><h2>作廢這場點名？</h2></div>
+        <button class="icon-btn modal-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="warn-box">
+          作廢後，此場次會從正式點名表與統計中排除。
+          <dl>
+            <dt>場次</dt><dd>2026/12/02（三） 14:00</dd>
+            <dt>受影響紀錄</dt><dd>41 筆簽到紀錄</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button">取消</button>
+        <button class="btn btn-danger" type="button">確認作廢</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 移出學生確認 -->
+  <div class="overlay" id="m-remove">
+    <div class="modal" role="dialog" aria-label="移出學生">
+      <div class="modal-head">
+        <div><h2>將黃冠廷移出課程？</h2></div>
+        <button class="icon-btn modal-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;color:var(--ink-2);font-size:14px">學號 113403033。移出後，此學生不會出現在之後的點名名單中，學生端也不再顯示這門課。</p>
+        <div class="warn-box" style="background:var(--primary-soft);border-color:#c9daf1;color:var(--primary)">
+          資料不會刪除：已開過的場次與出席紀錄都會保留，點名表會以灰色「已移出」標示。之後可在編輯模式按「復原」把學生加回課程。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button">取消</button>
+        <button class="btn btn-danger" type="button">移出學生</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 只處理上方「頁面預覽」列的切換；系統內的按鈕都沒有綁定功能。
+  const routes = {
+    'login':          { view: 'login' },
+    'login-fail':     { view: 'login', cls: 'fail' },
+    'student':        { view: 'student' },
+    'student-history':{ view: 'student', modal: 'm-history' },
+    'teacher':        { view: 'teacher' },
+    'teacher-create': { view: 'teacher', modal: 'm-create' },
+    'teacher-open':   { view: 'teacher', modal: 'm-open' },
+    'detail':         { view: 'detail' },
+    'detail-import':  { view: 'detail', modal: 'm-import' },
+    'detail-archive': { view: 'detail', modal: 'm-archive' },
+    'edit':           { view: 'edit' },
+    'edit-void':      { view: 'edit', modal: 'm-void' },
+    'edit-remove':    { view: 'edit', modal: 'm-remove' },
+  };
+  function go(key) {
+    const r = routes[key] || routes.login;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('show', 'fail'));
+    document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+    const v = document.getElementById('v-' + r.view);
+    v.classList.add('show');
+    if (r.cls) v.classList.add(r.cls);
+    if (r.modal) document.getElementById(r.modal).classList.add('show');
+    document.querySelectorAll('.demo-bar button').forEach(b => b.classList.toggle('active', b.dataset.go === key));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.demo-bar button').forEach(b => b.addEventListener('click', () => {
+    location.hash = b.dataset.go;
+  }));
+  window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+  go(location.hash.slice(1) || 'login');
+</script>
+</body>
+</html>
