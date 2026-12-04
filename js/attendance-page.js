@@ -86,7 +86,7 @@
 
   // ---------- 館舍座標 ----------
   var BUILDINGS_URL = 'data/ncu-buildings.json';
-  var DEFAULT_VENUE = '工程一館';
+  var DEFAULT_VENUE = '管理二館';
 
   function loadBuildings() {
     return fetch(BUILDINGS_URL)

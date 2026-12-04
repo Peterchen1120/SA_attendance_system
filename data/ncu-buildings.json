@@ -30,7 +30,7 @@
     { "name": "人文社會科學大樓", "college": null, "lat": 24.969327, "lon": 121.195192, "confidence": "osm_name", "osm": "way/268845976" },
 
     { "name": "志希館（管理學院一館）", "college": "管理學院", "lat": 24.970227, "lon": 121.193658, "confidence": "osm_alias", "osm": "way/217833431", "note": "OSM 只標「志希館」" },
-    { "name": "管理學院二館", "college": "管理學院", "lat": 24.970725, "lon": 121.193612, "confidence": "osm_name", "osm": "way/202805970" },
+    { "name": "管理二館", "college": "管理學院", "lat": 24.970725, "lon": 121.193612, "confidence": "osm_name", "osm": "way/202805970", "note": "OSM 標為「管理學院二館」" },
 
     { "name": "客家學院", "college": "客家學院", "lat": 24.970930, "lon": 121.190426, "confidence": "osm_name", "osm": "way/268561421" },
 
