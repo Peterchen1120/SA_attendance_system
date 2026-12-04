@@ -8,9 +8,10 @@
  *     + requestDeviceLocation()
  *     + showCheckInResult(result)
  *
- * 目前只實作「向手機索取定位權限並取得座標與精度」。
- * 取得定位後要送給 AttendanceSubmissionController.completeSubmission 的部分，
- * 等後端完成後接在 sendLocationToController() 裡。
+ * 流程：向手機索取定位 → 交給 AttendanceSubmissionController.completeSubmission
+ *      → AttendanceSession 檢查定位精度與是否在同一棟館舍 → 在原卡片顯示結果。
+ * 控制器與場次目前是前端示範版（js/attendance-session.js），館舍座標來自
+ * data/ncu-buildings.json；後端完成後改成呼叫 POST /sessions/{id}/check-in。
  */
 (function () {
   'use strict';
@@ -83,22 +84,82 @@
     });
   }
 
-  // ---------- 後端串接點（尚未實作） ----------
-  // 之後改成：
-  //   POST /sessions/{sessionId}/check-in
-  //   body: { latitude, longitude, accuracyMeters }
-  function sendLocationToController(sessionId, location) {
-    return Promise.resolve({ status: 'LOCATION_READY', sessionId: sessionId, location: location });
+  // ---------- 館舍座標 ----------
+  var BUILDINGS_URL = 'data/ncu-buildings.json';
+  var DEFAULT_VENUE = '工程一館';
+
+  function loadBuildings() {
+    return fetch(BUILDINGS_URL)
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function (data) { return data.buildings; });
   }
+
+  function m(n) { return Math.round(n) + ' 公尺'; }
 
   // ---------- 畫面 ----------
   function AttendancePage(root) {
     this.root = root;
     this.selectedSessionId = null;
     this.banner = root.querySelector('[data-permission-banner]');
+    this.buildings = [];
+    this.sessions = {};
+    this.controller = null;
     this.bindCards();
     this.refreshPermissionBanner();
+    this.initSessions();
   }
+
+  // 載入館舍座標，為每張可簽到的卡片建立 AttendanceSession
+  AttendancePage.prototype.initSessions = function () {
+    var self = this;
+    var picker = this.root.querySelector('[data-venue-picker]');
+    loadBuildings()
+      .then(function (buildings) {
+        self.buildings = buildings;
+        self.controller = new window.AttendanceSubmissionController(self.sessions, buildings);
+        if (picker) {
+          picker.innerHTML = buildings.map(function (b) {
+            return '<option value="' + b.name + '">' + b.name + (b.confidence === 'inferred' ? '（位置推定）' : '') + '</option>';
+          }).join('');
+          picker.value = DEFAULT_VENUE;
+          picker.addEventListener('change', function () { self.setVenueForAll(picker.value); });
+        }
+        self.setVenueForAll(picker ? picker.value : DEFAULT_VENUE);
+      })
+      .catch(function () {
+        self.root.querySelectorAll('[data-session-id]').forEach(function (card) {
+          self.setCardMessage(card, 'error', '無法載入教室座標資料（' + BUILDINGS_URL + '）。');
+        });
+      });
+  };
+
+  // 示範用：模擬老師開啟點名時指定的館舍
+  AttendancePage.prototype.setVenueForAll = function (venueName) {
+    var self = this;
+    var b = this.buildings.filter(function (x) { return x.name === venueName; })[0];
+    if (!b) return;
+    this.root.querySelectorAll('[data-session-id]').forEach(function (card) {
+      var id = Number(card.dataset.sessionId);
+      self.sessions[id] = new window.AttendanceSession({
+        sessionId: id,
+        status: window.SessionStatus.OPEN,
+        venueName: b.name,
+        venueLatitude: b.lat,
+        venueLongitude: b.lon
+      });
+      var venue = card.querySelector('[data-venue-name]');
+      if (venue) venue.textContent = b.name;
+      // 換了地點就回到「開放中、尚未簽到」
+      var btn = card.querySelector('[data-checkin]');
+      btn.disabled = false;
+      btn.className = 'btn btn-checkin';
+      btn.textContent = '簽到';
+      card.querySelector('[data-card-msg]').hidden = true;
+    });
+    var info = this.root.querySelector('[data-venue-rule]');
+    var s = this.sessions[Object.keys(this.sessions)[0]];
+    if (info && s) info.textContent = '允許半徑 ' + m(s.allowedRadiusMeters) + '・定位誤差需 ≤ ' + m(s.maxAccuracyMeters);
+  };
 
   AttendancePage.prototype.bindCards = function () {
     var self = this;
@@ -125,7 +186,12 @@
 
     // 正式流程：startSubmission 回應「可取得定位」後才呼叫 requestDeviceLocation
     this.requestDeviceLocation()
-      .then(function (location) { return sendLocationToController(sessionId, location); })
+      .then(function (loc) {
+        if (!self.controller) throw { code: 'NO_DATA', message: '教室座標資料尚未載入，請稍後再試。' };
+        var result = self.controller.completeSubmission(sessionId, loc.latitude, loc.longitude, loc.accuracyMeters);
+        result.location = loc;
+        return result;
+      })
       .then(function (result) { self.showCheckInResult(card, result); })
       .catch(function (error) { self.showCheckInResult(card, { status: 'LOCATION_FAILED', error: error }); })
       .then(function () { self.refreshPermissionBanner(); });
@@ -141,16 +207,41 @@
     // 失敗時場次仍開放，按鈕維持可點擊
     btn.disabled = false;
 
-    if (result.status === 'LOCATION_FAILED') {
-      this.setCardMessage(card, 'error', result.error.message);
-      return;
-    }
-    if (result.status === 'LOCATION_READY') {
-      var loc = result.location;
-      this.setCardMessage(card, 'ok',
-        '已取得位置（誤差約 ±' + Math.round(loc.accuracyMeters) + ' 公尺）。' +
-        '後端尚未串接，這次沒有建立簽到紀錄。',
-        loc.latitude.toFixed(6) + ', ' + loc.longitude.toFixed(6));
+    var loc = result.location;
+    var coords = loc ? loc.latitude.toFixed(6) + ', ' + loc.longitude.toFixed(6) + '（誤差 ±' + m(loc.accuracyMeters) + '）' : '';
+
+    switch (result.status) {
+      case 'LOCATION_FAILED':
+        this.setCardMessage(card, 'error', result.error.message);
+        break;
+
+      case 'SESSION_UNAVAILABLE':
+        this.setCardMessage(card, 'error', '此場次目前無法簽到。');
+        break;
+
+      case 'LOW_ACCURACY':
+        this.setCardMessage(card, 'error',
+          '定位精度不足：目前誤差約 ' + m(result.accuracyMeters) + '，需在 ' + m(result.maxAccuracyMeters) +
+          ' 以內。請到窗邊或開啟 Wi-Fi 後再試。', coords);
+        break;
+
+      case 'OUTSIDE_AREA':
+        var near = result.nearest && result.nearest.name !== result.venueName
+          ? '你目前最接近「' + result.nearest.name + '」。' : '';
+        this.setCardMessage(card, 'error',
+          '你目前位於簽到範圍外：距離' + result.venueName + '約 ' + m(result.distance) +
+          '（需在 ' + m(result.allowedRadiusMeters) + ' 內）。' + near, coords);
+        break;
+
+      case 'SUCCESS':
+        // 場次仍開放 → 綠色「已簽到」且不可點擊
+        btn.disabled = true;
+        btn.classList.add('is-done');
+        btn.textContent = '✓ 已簽到';
+        this.setCardMessage(card, 'ok',
+          '位置驗證通過：你在' + result.venueName + '範圍內（距離約 ' + m(result.distance) + '）。' +
+          '示範模式，紀錄尚未寫入資料庫。', coords);
+        break;
     }
   };
 
