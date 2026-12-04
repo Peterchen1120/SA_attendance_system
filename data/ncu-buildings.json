@@ -1,0 +1,55 @@
+{
+  "description": "國立中央大學教學相關館舍的中心點座標（WGS84，可直接用於瀏覽器 Geolocation 的距離比對）。座標為建物輪廓的中心點，同一棟樓的所有教室共用一組座標；定位無法區分樓層。",
+  "source": "OpenStreetMap contributors，經 Overpass API 於 2026-12-04 擷取",
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "confidence_levels": {
+    "osm_name": "OpenStreetMap 上的建物名稱與館名直接相符",
+    "osm_alias": "OpenStreetMap 用別名標示，對照校方「校園建物圖」(2026-08-12) 判斷為同一棟",
+    "inferred": "OpenStreetMap 沒有這個館名，依校方建物圖的相對位置與鄰近標註推定，使用前請實地確認"
+  },
+  "buildings": [
+    { "name": "工程一館", "college": "工學院", "lat": 24.967422, "lon": 121.192678, "confidence": "osm_name", "osm": "way/268841451", "note": "OSM 另有標註「土木系館&化材系館」" },
+    { "name": "工程二館", "college": "資訊電機學院", "lat": 24.967438, "lon": 121.191559, "confidence": "inferred", "osm": "way/268841454 + way/268841453", "note": "OSM 分成「電機系」「通訊系」兩塊並標註「資電學院」，取兩者中點" },
+    { "name": "工程三館（機械館）", "college": "工學院", "lat": 24.967944, "lon": 121.188537, "confidence": "osm_name", "osm": "relation/6576312" },
+    { "name": "工程五館", "college": "工學院", "lat": 24.966999, "lon": 121.187300, "confidence": "osm_name", "osm": "way/268561940" },
+    { "name": "環境工程研究所", "college": "工學院", "lat": 24.968360, "lon": 121.187552, "confidence": "osm_name", "osm": "way/268561422" },
+    { "name": "大型力學實驗室", "college": "工學院", "lat": 24.968774, "lon": 121.188519, "confidence": "osm_name", "osm": "way/268561934" },
+    { "name": "實習一廠", "college": "工學院", "lat": 24.968001, "lon": 121.189232, "confidence": "osm_name", "osm": "way/268851920" },
+
+    { "name": "科學一館", "college": "地球科學學院", "lat": 24.967251, "lon": 121.194535, "confidence": "osm_alias", "osm": "way/268560615 + way/268560616", "note": "OSM 標為「地球科學院」（兩塊輪廓取中點）" },
+    { "name": "科學二館（理學院大樓）", "college": "理學院", "lat": 24.969980, "lon": 121.192245, "confidence": "osm_name", "osm": "way/202691136" },
+    { "name": "科學三館", "college": "理學院", "lat": 24.970724, "lon": 121.192137, "confidence": "osm_name", "osm": "way/268846332" },
+    { "name": "健雄館（科學四館）", "college": "理學院", "lat": 24.971289, "lon": 121.191815, "confidence": "osm_alias", "osm": "way/202691135", "note": "OSM 標為「科學四館」；天文所在此" },
+    { "name": "科學五館", "college": "理學院", "lat": 24.971395, "lon": 121.192608, "confidence": "osm_name", "osm": "way/268846328" },
+    { "name": "理學院教學館（普化實驗大樓）", "college": "理學院", "lat": 24.971422, "lon": 121.192243, "confidence": "osm_name", "osm": "way/268846329" },
+    { "name": "鴻經館", "college": "理學院", "lat": 24.970849, "lon": 121.192694, "confidence": "osm_name", "osm": "way/202805968", "note": "數學系" },
+    { "name": "國鼎光電大樓", "college": null, "lat": 24.970270, "lon": 121.190372, "confidence": "osm_name", "osm": "way/202690841" },
+
+    { "name": "文學一館", "college": "文學院", "lat": 24.969362, "lon": 121.194557, "confidence": "osm_name", "osm": "way/202691228" },
+    { "name": "文學二館", "college": "文學院", "lat": 24.968874, "lon": 121.194548, "confidence": "osm_name", "osm": "way/202691227" },
+    { "name": "人文社會科學大樓", "college": null, "lat": 24.969327, "lon": 121.195192, "confidence": "osm_name", "osm": "way/268845976" },
+
+    { "name": "志希館（管理學院一館）", "college": "管理學院", "lat": 24.970227, "lon": 121.193658, "confidence": "osm_alias", "osm": "way/217833431", "note": "OSM 只標「志希館」" },
+    { "name": "管理學院二館", "college": "管理學院", "lat": 24.970725, "lon": 121.193612, "confidence": "osm_name", "osm": "way/202805970" },
+
+    { "name": "客家學院", "college": "客家學院", "lat": 24.970930, "lon": 121.190426, "confidence": "osm_name", "osm": "way/268561421" },
+
+    { "name": "教學研究綜合大樓", "college": null, "lat": 24.968329, "lon": 121.191708, "confidence": "osm_name", "osm": "way/996613836" },
+    { "name": "綜教館（語言中心）", "college": null, "lat": 24.970286, "lon": 121.192879, "confidence": "osm_name", "osm": "way/202806028" },
+    { "name": "大講堂", "college": null, "lat": 24.967201, "lon": 121.195927, "confidence": "osm_name", "osm": "way/268824890" },
+    { "name": "大禮堂", "college": null, "lat": 24.968297, "lon": 121.192362, "confidence": "osm_name", "osm": "way/996613837" },
+    { "name": "志道樓", "college": null, "lat": 24.965643, "lon": 121.193832, "confidence": "osm_name", "osm": "way/268561418" },
+    { "name": "依仁堂", "college": null, "lat": 24.968342, "lon": 121.190777, "confidence": "osm_name", "osm": "way/268841456", "note": "體育室" },
+    { "name": "羽球館", "college": null, "lat": 24.969115, "lon": 121.190835, "confidence": "osm_name", "osm": "way/202805154" },
+    { "name": "總圖書館", "college": null, "lat": 24.968259, "lon": 121.194286, "confidence": "osm_name", "osm": "way/202806573" },
+    { "name": "國鼎圖書資料館", "college": null, "lat": 24.970056, "lon": 121.194447, "confidence": "osm_name", "osm": "way/268851049" },
+    { "name": "行政大樓", "college": null, "lat": 24.968278, "lon": 121.195053, "confidence": "osm_name", "osm": "way/270806669" },
+    { "name": "太空及遙測研究中心", "college": null, "lat": 24.967840, "lon": 121.187321, "confidence": "osm_name", "osm": "way/217833430" },
+    { "name": "前瞻科技研究中心", "college": null, "lat": 24.966536, "lon": 121.187585, "confidence": "osm_name", "osm": "way/268561943" }
+  ],
+  "not_found": [
+    { "name": "工程四館", "note": "校方建物圖有，OpenStreetMap 沒有標名稱" },
+    { "name": "研究中心大樓二期", "note": "校方建物圖有，OpenStreetMap 沒有標名稱" },
+    { "name": "生醫理工學院館舍", "note": "未確認位置" }
+  ]
+}
