@@ -52,3 +52,6 @@ desktop.ini
 # ---- 其他 ----
 *.log
 *.tmp
+
+# 組員自己的展示用學號姓名（真實個資，不進 repo）
+backend/demo-local-students.csv

@@ -5,8 +5,8 @@
  *   AttendanceSession
  *     - sessionId: Long
  *     - status: SessionStatus
- *     - venueLatitude: double
- *     - venueLongitude: double
+ *     - classroomLatitude: double
+ *     - classroomLongitude: double
  *     - allowedRadiusMeters: double
  *     - maxAccuracyMeters: double
  *     + isOpen(): boolean
@@ -38,14 +38,16 @@
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  var SessionStatus = { NOT_OPEN: 'NOT_OPEN', OPEN: 'OPEN', CLOSED: 'CLOSED', VOIDED: 'VOIDED' };
+  // 場次在教師開始點名時才建立，作廢＝刪除場次（連同出席紀錄），所以只有兩個狀態。
+  // 課程沒有 OPEN 場次時，即視為點名未開放。
+  var SessionStatus = { OPEN: 'OPEN', CLOSED: 'CLOSED' };
 
   function AttendanceSession(opts) {
     this.sessionId = opts.sessionId;
     this.status = opts.status || SessionStatus.OPEN;
-    this.venueName = opts.venueName;
-    this.venueLatitude = opts.venueLatitude;
-    this.venueLongitude = opts.venueLongitude;
+    this.classroomName = opts.classroomName;
+    this.classroomLatitude = opts.classroomLatitude;
+    this.classroomLongitude = opts.classroomLongitude;
     this.allowedRadiusMeters = opts.allowedRadiusMeters || DEFAULT_ALLOWED_RADIUS_METERS;
     this.maxAccuracyMeters = opts.maxAccuracyMeters || DEFAULT_MAX_ACCURACY_METERS;
   }
@@ -60,7 +62,7 @@
   };
 
   AttendanceSession.prototype.distanceTo = function (latitude, longitude) {
-    return distanceMeters(latitude, longitude, this.venueLatitude, this.venueLongitude);
+    return distanceMeters(latitude, longitude, this.classroomLatitude, this.classroomLongitude);
   };
 
   // 回報座標是否在本場次館舍的允許半徑內（＝是否在同一棟）
@@ -85,10 +87,10 @@
   }
 
   // 回傳：
-  //   { status: 'SUCCESS', distance, venueName, checkedInAt }
+  //   { status: 'SUCCESS', distance, classroomName, checkedInAt }
   //   { status: 'SESSION_UNAVAILABLE' }
   //   { status: 'LOW_ACCURACY', accuracyMeters, maxAccuracyMeters }
-  //   { status: 'OUTSIDE_AREA', distance, allowedRadiusMeters, venueName, nearest }
+  //   { status: 'OUTSIDE_AREA', distance, allowedRadiusMeters, classroomName, nearest }
   AttendanceSubmissionController.prototype.completeSubmission = function (sessionId, latitude, longitude, accuracyMeters) {
     var session = this.sessions[sessionId];
     if (!session || !session.isOpen()) return { status: 'SESSION_UNAVAILABLE' };
@@ -103,13 +105,13 @@
         status: 'OUTSIDE_AREA',
         distance: distance,
         allowedRadiusMeters: session.allowedRadiusMeters,
-        venueName: session.venueName,
+        classroomName: session.classroomName,
         nearest: findNearestBuilding(this.buildings, latitude, longitude)
       };
     }
 
     // 正式系統：recordCheckIn(studentId) → 建立 AttendanceRecord
-    return { status: 'SUCCESS', distance: distance, venueName: session.venueName, checkedInAt: new Date() };
+    return { status: 'SUCCESS', distance: distance, classroomName: session.classroomName, checkedInAt: new Date() };
   };
 
   window.AttendanceSession = AttendanceSession;

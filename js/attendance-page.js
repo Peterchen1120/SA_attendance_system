@@ -86,7 +86,7 @@
 
   // ---------- 館舍座標 ----------
   var BUILDINGS_URL = 'data/ncu-buildings.json';
-  var DEFAULT_VENUE = '管理二館';
+  var DEFAULT_CLASSROOM = '管理二館';
 
   function loadBuildings() {
     return fetch(BUILDINGS_URL)
@@ -112,7 +112,7 @@
   // 載入館舍座標，為每張可簽到的卡片建立 AttendanceSession
   AttendancePage.prototype.initSessions = function () {
     var self = this;
-    var picker = this.root.querySelector('[data-venue-picker]');
+    var picker = this.root.querySelector('[data-classroom-picker]');
     loadBuildings()
       .then(function (buildings) {
         self.buildings = buildings;
@@ -121,10 +121,10 @@
           picker.innerHTML = buildings.map(function (b) {
             return '<option value="' + b.name + '">' + b.name + (b.confidence === 'inferred' ? '（位置推定）' : '') + '</option>';
           }).join('');
-          picker.value = DEFAULT_VENUE;
-          picker.addEventListener('change', function () { self.setVenueForAll(picker.value); });
+          picker.value = DEFAULT_CLASSROOM;
+          picker.addEventListener('change', function () { self.setClassroomForAll(picker.value); });
         }
-        self.setVenueForAll(picker ? picker.value : DEFAULT_VENUE);
+        self.setClassroomForAll(picker ? picker.value : DEFAULT_CLASSROOM);
       })
       .catch(function () {
         self.root.querySelectorAll('[data-session-id]').forEach(function (card) {
@@ -134,21 +134,21 @@
   };
 
   // 示範用：模擬老師開啟點名時指定的館舍
-  AttendancePage.prototype.setVenueForAll = function (venueName) {
+  AttendancePage.prototype.setClassroomForAll = function (classroomName) {
     var self = this;
-    var b = this.buildings.filter(function (x) { return x.name === venueName; })[0];
+    var b = this.buildings.filter(function (x) { return x.name === classroomName; })[0];
     if (!b) return;
     this.root.querySelectorAll('[data-session-id]').forEach(function (card) {
       var id = Number(card.dataset.sessionId);
       self.sessions[id] = new window.AttendanceSession({
         sessionId: id,
         status: window.SessionStatus.OPEN,
-        venueName: b.name,
-        venueLatitude: b.lat,
-        venueLongitude: b.lon
+        classroomName: b.name,
+        classroomLatitude: b.lat,
+        classroomLongitude: b.lon
       });
-      var venue = card.querySelector('[data-venue-name]');
-      if (venue) venue.textContent = b.name;
+      var classroom = card.querySelector('[data-classroom-name]');
+      if (classroom) classroom.textContent = b.name;
       // 換了地點就回到「開放中、尚未簽到」
       var btn = card.querySelector('[data-checkin]');
       btn.disabled = false;
@@ -156,7 +156,7 @@
       btn.textContent = '簽到';
       card.querySelector('[data-card-msg]').hidden = true;
     });
-    var info = this.root.querySelector('[data-venue-rule]');
+    var info = this.root.querySelector('[data-classroom-rule]');
     var s = this.sessions[Object.keys(this.sessions)[0]];
     if (info && s) info.textContent = '允許半徑 ' + m(s.allowedRadiusMeters) + '・定位誤差需 ≤ ' + m(s.maxAccuracyMeters);
   };
@@ -226,10 +226,10 @@
         break;
 
       case 'OUTSIDE_AREA':
-        var near = result.nearest && result.nearest.name !== result.venueName
+        var near = result.nearest && result.nearest.name !== result.classroomName
           ? '你目前最接近「' + result.nearest.name + '」。' : '';
         this.setCardMessage(card, 'error',
-          '你目前位於簽到範圍外：距離' + result.venueName + '約 ' + m(result.distance) +
+          '你目前位於簽到範圍外：距離' + result.classroomName + '約 ' + m(result.distance) +
           '（需在 ' + m(result.allowedRadiusMeters) + ' 內）。' + near, coords);
         break;
 
@@ -239,7 +239,7 @@
         btn.classList.add('is-done');
         btn.textContent = '✓ 已簽到';
         this.setCardMessage(card, 'ok',
-          '位置驗證通過：你在' + result.venueName + '範圍內（距離約 ' + m(result.distance) + '）。' +
+          '位置驗證通過：你在' + result.classroomName + '範圍內（距離約 ' + m(result.distance) + '）。' +
           '示範模式，紀錄尚未寫入資料庫。', coords);
         break;
     }
