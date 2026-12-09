@@ -237,6 +237,7 @@ CRC 4 **AttendancePage**（boundary）對應的是 `index.html` 的學生「我�
 
 ### 待辦
 
+- [ ] 定位精度上限暫時放寬為 150 公尺（`application.properties` 的 `attendance.max-accuracy-meters`），報告展示後改回設計值 50。
 - [ ] 手機版簽到頁：舊的原型（`js/attendance-page.js`）已移除，之後要做時直接接後端 API。
 - [ ] 實際用 Portal 測試登入：client id／secret 已申請。第一次測試 Portal 回「指定的 Redirect URI 與系統上的設定不同」，要確認 Portal 後台哪個欄位是 redirect URI（應填 `http://localhost:8080/auth/callback`）。
 - [ ] 舊的本機資料庫（`backend/data/`）是舊版展示資料，不會自動換成新的展示資料；要看到新的展示資料，停掉後端後把 `backend/data` 改名或刪掉再啟動。

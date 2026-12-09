@@ -142,7 +142,7 @@
         <option value="device">使用裝置定位</option>
         <option value="inside">模擬：在本次教室內</option>
         <option value="outside">模擬：在教室外約 150 公尺</option>
-        <option value="inaccurate">模擬：定位誤差 120 公尺</option>
+        <option value="inaccurate">模擬：定位誤差 200 公尺</option>
       </select>
       <div class="help">本機展示模式才會出現。電腦的定位常常不夠準，可以改用模擬位置測試各種結果；後端一樣會驗證距離與精度。</div>
     </div>
@@ -191,7 +191,8 @@
       <button class="btn btn-ghost btn-sm" type="button" data-logout>登出</button>
     </div>
   </header>
-  <main class="page">
+  <div class="back-bar"><button class="btn btn-outline btn-sm" type="button" data-back>← 返回</button></div>
+  <main class="page page-after-back">
     <div class="crumb"><a href="#" data-go-home>我的授課課程</a> / <span data-detail-crumb></span></div>
     <div class="page-head">
       <div>

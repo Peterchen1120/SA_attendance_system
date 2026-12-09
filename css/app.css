@@ -102,6 +102,8 @@ body {
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .page-head h1 { font-size: 24px; margin: 0; }
 .page-head p { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
+.back-bar { padding: 16px 28px 0; }
+.page-after-back { padding-top: 8px; }
 .crumb { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
 .crumb a { color: var(--primary); text-decoration: none; }
 .crumb a:hover { text-decoration: underline; }
@@ -337,6 +339,7 @@ table.history { width: 100%; border-collapse: collapse; font-size: 14px; }
   .m-app { max-width: none; border-radius: 0; box-shadow: none; }
   .page { padding: 20px 14px 40px; }
   .app-header { padding: 0 14px; }
+  .back-bar { padding: 12px 14px 0; }
   .page-head { flex-direction: column; align-items: flex-start; }
 }
 

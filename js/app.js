@@ -403,7 +403,7 @@
       var simulated = {
         inside: { latitude: b.lat + 0.0001, longitude: b.lon, accuracyMeters: 15 },
         outside: { latitude: b.lat + 0.00135, longitude: b.lon, accuracyMeters: 15 },
-        inaccurate: { latitude: b.lat, longitude: b.lon, accuracyMeters: 120 }
+        inaccurate: { latitude: b.lat, longitude: b.lon, accuracyMeters: 200 }
       }[mode];
       simulated.simulated = true;
       return Promise.resolve(simulated);
@@ -660,6 +660,7 @@
   };
 
   function initDetailPage() {
+    $('[data-back]').addEventListener('click', function () { location.hash = ''; });
     $('[data-go-home]').addEventListener('click', function (e) { e.preventDefault(); location.hash = ''; });
     $('[data-edit]').addEventListener('click', function () { setEditing(true); });
     $('[data-edit-done]').addEventListener('click', function () { setEditing(false); });
