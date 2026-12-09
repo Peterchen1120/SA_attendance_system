@@ -13,8 +13,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * 登入的 cookie 才帶得過去，也不用設定 CORS。
  *
  * 只開放這幾個路徑，repo 裡其他檔案（例如 backend/ 的原始碼）不會被讀到：
- *   /            → app.html（連線版，接後端 API）
- *   /app.html、/index.html（介面原型）
+ *   /、/index.html（前端頁面）
  *   /css/**、/js/**、/data/**
  *
  * 前端檔案在 repo 根目錄，預設從 backend/ 的上一層讀取，可用 app.frontend-dir 修改。
@@ -31,7 +30,7 @@ public class FrontendConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/app.html", "/index.html").addResourceLocations(root);
+        registry.addResourceHandler("/index.html").addResourceLocations(root);
         registry.addResourceHandler("/css/**").addResourceLocations(root + "css/");
         registry.addResourceHandler("/js/**").addResourceLocations(root + "js/");
         registry.addResourceHandler("/data/**").addResourceLocations(root + "data/");
@@ -39,6 +38,6 @@ public class FrontendConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/").setViewName("forward:/app.html");
+        registry.addViewController("/").setViewName("forward:/index.html");
     }
 }

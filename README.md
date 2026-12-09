@@ -3,35 +3,18 @@
 系統分析與設計期末專題：課堂點名系統（Classroom Attendance System）。
 核心用例為 **Submit Attendance（提交簽到）**。
 
-線上預覽（GitHub Pages）：<https://peterchen1120.github.io/SA_attendance_system/>
+前端頁面要搭配後端才能用，請照下方「後端」一節啟動。
 
 ## 目前內容
 
 | 路徑 | 說明 |
 |---|---|
-| `app.html`、`js/app.js` | **連線版**（要搭配後端）：登入、學生我的課程與簽到、教師開啟／結束／作廢點名 |
-| `css/app.css` | 原型與連線版共用的樣式 |
-| `index.html` | 所有頁面的介面原型，上方「頁面預覽」列可切換：登入、學生（電腦版、手機版簽到）、教師各頁。除了手機版「簽到」外，按鈕尚未接功能 |
-| `js/attendance-page.js` | `AttendancePage`：向手機索取定位權限，取得座標與定位精度，並在原課程卡片顯示結果 |
-| `js/attendance-session.js` | `AttendanceSession`、`AttendanceSubmissionController` 前端示範版：檢查定位精度（≤ 50 m）與是否在同一棟館舍（距中心 ≤ 60 m）。正式版需移到 Java 後端 |
+| `index.html`、`js/app.js` | 前端頁面（要搭配後端）：登入、學生我的課程與簽到、教師開啟／結束／作廢點名 |
+| `css/app.css` | 樣式 |
 | `data/ncu-buildings.json` | 中大教學館舍中心點座標（來源 OpenStreetMap，ODbL） |
 | `backend/` | Java Spring Boot 後端：NCU Portal 登入與本機展示登入、UC-01 提交簽到 API（`checkin` 套件）、H2 資料庫 |
 | `docs/portal-login-guide.md` | Portal 登入串接教學：OAuth 觀念、建議順序、每一步怎麼寫與怎麼驗證 |
 | `docs/model-class-log.md` | 設計決策（D1～D8）、CP 版文件待修改清單、程式修改紀錄 |
-
-用手機開啟網址時，預設直接顯示手機版簽到頁。也可以在網址後加 `#mobile`、`#teacher`、`#detail` 等直接開某一頁。
-
-## 本機執行
-
-需要 Python 3，在 repo 根目錄執行：
-
-```bash
-python -m http.server 8000
-```
-
-開啟 <http://localhost:8000>。
-
-> 瀏覽器只允許在 `https://` 或 `localhost` 取得定位。GitHub Pages 是 HTTPS，可以直接用手機測試定位。
 
 ## 後端
 
@@ -42,7 +25,7 @@ python -m http.server 8000
 .\mvnw.cmd spring-boot:run  # 啟動，http://localhost:8080
 ```
 
-啟動後用瀏覽器開 <http://localhost:8080>，就是連線版（`app.html`）；介面原型在 <http://localhost:8080/index.html>。
+啟動後用瀏覽器開 <http://localhost:8080>，就是前端頁面（`index.html`）。
 
 第一次執行會下載 Maven 與相依套件。資料存在 `backend/data/attendance.mv.db`，要清空就停掉程式、刪掉 `backend/data/`。
 
@@ -77,4 +60,4 @@ python -m http.server 8000
 
 簽到結果一律回 200 與 `{"status": ..., "checkedInAt": ...}`，`status` 為 `READY`、`SAVED`、`ALREADY_CHECKED_IN`、`SESSION_UNAVAILABLE`、`INELIGIBLE`、`LOW_ACCURACY`、`OUTSIDE_AREA`、`SAVE_FAILED` 之一。
 
-> 點名進行中，名單相關的 API 一律回 409（D6）。連線版只做了電腦版頁面；原型裡的手機版簽到頁（`index.html#mobile`）還沒接上這些 API，仍使用瀏覽器內的示範控制器。
+> 點名進行中，名單相關的 API 一律回 409（D6）。目前只做了電腦版頁面，手機版還沒做。

@@ -87,13 +87,13 @@ CRC 2 背面的屬性也照這個寫法：`status: SessionStatus {OPEN, CLOSED}`
 | `AttendanceSessionRepository`、`CourseRosterRepository`、`CourseRepository` | 存取資料庫 | 不畫。資料存取的實作細節 |
 | `LocationReport` | `completeSubmission` 收到的請求內容（緯度、經度、定位精度） | 不畫。HTTP 請求格式，不是領域類別（D1 已決定 LocationReading 不納入） |
 | `AttendanceProperties`、`ClockConfig`、`DemoDataLoader` | 定位門檻設定、伺服器時間、展示資料 | 不畫 |
-| `FrontendConfig` | 由後端提供前端檔案（`/` → `app.html`），前端和 API 同一個網址 | 不畫 |
+| `FrontendConfig` | 由後端提供前端檔案（`/` → `index.html`），前端和 API 同一個網址 | 不畫 |
 | **`RosterMember`**（embeddable，CourseRoster 的一部分） | 名單上的一位學生：`studentId`、`name`、`removedAt`（移出時間，null 表示在名單上）。移出不刪資料，可以復原 | **要決定**。它是 CourseRoster 的組成部分，不是獨立類別：建議不另外畫框，把 CourseRoster 的屬性寫成 `members: RosterMember [0..*]`，或在圖說寫「名單成員含學號、姓名、移出時間」。不需要 CRC |
 | `TeacherCourseController` | 教師端課程與名單：建立課程、課程詳情（點名表）、新增／移出／復原學生、匯入名單、封存課程。修改名單前檢查沒有 OPEN 場次（D6） | 不畫。屬於教師端用例 |
 | `RosterFileParser` | 讀取上傳的名單檔（.xlsx／.csv，Big5 或 UTF-8） | 不畫。檔案格式處理 |
 | `ApiErrorAdvice` | API 錯誤統一回 `{"message": ...}`，前端直接顯示 | 不畫 |
 
-CRC 4 **AttendancePage**（boundary）對應的是連線版 `app.html` 的學生「我的課程」頁（`js/app.js` 裡的 `submitCheckIn`、`requestDeviceLocation`、`showCheckInResult`）。手機版原型頁（`js/attendance-page.js`）目前沒有接後端。
+CRC 4 **AttendancePage**（boundary）對應的是 `index.html` 的學生「我的課程」頁（`js/app.js` 裡的 `submitCheckIn`、`requestDeviceLocation`、`showCheckInResult`）。手機版原型頁已移除。
 
 ### 程式和現有 CRC 的差異
 
@@ -237,7 +237,7 @@ CRC 4 **AttendancePage**（boundary）對應的是連線版 `app.html` 的學生
 
 ### 待辦
 
-- [ ] 手機版簽到頁（`index.html#mobile`、`js/attendance-page.js`）還沒接後端，仍用瀏覽器內的示範控制器，結果代碼也還是舊的 `SUCCESS`（使用者決定暫時不管手機版）。
+- [ ] 手機版簽到頁：舊的原型（`js/attendance-page.js`）已移除，之後要做時直接接後端 API。
 - [ ] 實際用 Portal 測試登入：client id／secret 已申請。第一次測試 Portal 回「指定的 Redirect URI 與系統上的設定不同」，要確認 Portal 後台哪個欄位是 redirect URI（應填 `http://localhost:8080/auth/callback`）。
 - [ ] 舊的本機資料庫（`backend/data/`）是舊版展示資料，不會自動換成新的展示資料；要看到新的展示資料，停掉後端後把 `backend/data` 改名或刪掉再啟動。
 - [ ] 手機版示範下拉選單的標籤「示範：本場次上課館舍」要不要改成「本場次教室」：選單選的是館舍，因為座標只到館舍中心點（見 D5 第 4 點），所以目前保留「館舍」。

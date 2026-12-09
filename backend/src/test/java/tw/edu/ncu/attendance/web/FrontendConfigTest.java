@@ -24,8 +24,8 @@ class FrontendConfigTest {
 
     @Test
     void rootForwardsToApp() throws Exception {
-        mvc.perform(get("/")).andExpect(forwardedUrl("/app.html"));
-        mvc.perform(get("/app.html")).andExpect(status().isOk())
+        mvc.perform(get("/")).andExpect(forwardedUrl("/index.html"));
+        mvc.perform(get("/index.html")).andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("js/app.js")));
     }
 
@@ -34,7 +34,6 @@ class FrontendConfigTest {
         mvc.perform(get("/js/app.js")).andExpect(status().isOk());
         mvc.perform(get("/css/app.css")).andExpect(status().isOk());
         mvc.perform(get("/data/ncu-buildings.json")).andExpect(status().isOk());
-        mvc.perform(get("/index.html")).andExpect(status().isOk());
     }
 
     @Test
