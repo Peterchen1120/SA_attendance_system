@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  課堂點名系統 後端（Spring Boot）
+
+  用到的套件：
+  - spring-boot-starter-web       ：寫 Controller、內建 RestClient 可以呼叫 Portal API
+  - spring-boot-starter-validation：檢查簽到 API 收到的座標格式
+  - spring-boot-starter-data-jpa  ：用 Java 物件存取資料表
+  - h2                            ：內嵌資料庫，資料存在 backend/data/ 的檔案
+  - spring-boot-starter-test      ：寫測試
+
+  建置：電腦不用裝 Maven，用 Maven Wrapper 即可
+    Windows：.\mvnw.cmd test      macOS / Linux：./mvnw test
+
+  注意：這裡「刻意不用」spring-boot-starter-oauth2-client。
+  電算中心的範例（ncucc/portal4g-java-oauth-client）用 Spring Security 自動處理 OAuth，
+  寫起來很短，但你看不到中間發生什麼事。這份架構讓你自己把每一步寫出來，
+  學會之後要改用 Spring Security 也很容易。
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.1</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>tw.edu.ncu</groupId>
+    <artifactId>attendance</artifactId>
+    <version>0.1.0</version>
+    <name>attendance</name>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- 資料庫：JPA（用 Java 物件存取資料表）＋ H2（內嵌資料庫，不用另外安裝） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

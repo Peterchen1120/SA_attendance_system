@@ -6,6 +6,20 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8000"],
       "port": 8000
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd /d backend && .\\mvnw.cmd -q spring-boot:run"],
+      "port": 8080,
+      "autoPort": false
+    },
+    {
+      "name": "backend-verify",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "(if exist backend\\target\\verify-db rmdir /s /q backend\\target\\verify-db) & set SERVER_PORT=8090&& set SPRING_DATASOURCE_URL=jdbc:h2:file:./target/verify-db/attendance&& cd /d backend && .\\mvnw.cmd -q spring-boot:run"],
+      "port": 8090,
+      "autoPort": false
     }
   ]
 }

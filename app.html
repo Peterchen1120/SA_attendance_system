@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課堂點名系統</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+  /* 連線版沒有上方的預覽切換列 */
+  .view { min-height: 100vh; }
+  .login-wrap { min-height: 100vh; }
+
+  [hidden] { display: none !important; }
+  .card-msg { flex-direction: column; gap: 2px; }
+  .card-msg small { font-size: 12px; opacity: .85; }
+  .card-msg-info { background: var(--primary-soft); color: var(--primary); }
+  .card-msg-ok { background: var(--green-soft); color: var(--green); }
+  .card-msg-error { background: var(--red-soft); color: var(--red); }
+  .btn-checkin.is-busy:disabled { background: #6f8fbb; color: #fff; }
+  .btn:disabled:not(.btn-checkin) { opacity: .5; cursor: not-allowed; }
+  .card-link { align-self: center; }
+
+  .empty {
+    grid-column: 1 / -1; text-align: center; color: var(--ink-3);
+    border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 40px 20px;
+  }
+  .demo-panel {
+    border: 1px dashed #b9c6d6; border-radius: 12px; background: #fbfcfd;
+    padding: 12px 14px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+  }
+  .demo-panel label { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+  .demo-panel select { width: auto; min-width: 240px; padding: 6px 10px; }
+  .demo-panel .help { font-size: 12.5px; color: var(--ink-3); flex-basis: 100%; }
+
+  .demo-logins { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); text-align: left; }
+  .demo-logins b { display: block; font-size: 13px; color: var(--ink-3); margin-bottom: 8px; }
+  .demo-logins .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .demo-logins .btn { width: 100%; padding: 8px; font-size: 13.5px; }
+  .portal-note { font-size: 12.5px; color: var(--amber); background: var(--amber-soft); border-radius: 8px; padding: 8px 10px; margin-top: 10px; text-align: left; }
+
+  .role-switch { font: inherit; font-size: 13px; color: var(--primary); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  .records-empty { color: var(--ink-3); text-align: center; padding: 18px 0; }
+
+  .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+  .notice {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between;
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px;
+  }
+  .notice-live { background: var(--green-soft); color: var(--green); border: 1px solid #bfe3cd; }
+  .notice-archived { background: #f1f3f5; color: var(--ink-3); border: 1px solid var(--line); }
+  .notice-ok { background: var(--primary-soft); color: var(--primary); border: 1px solid #c9daf1; }
+  .notice-error { background: var(--red-soft); color: var(--red); border: 1px solid #f1c7c7; }
+  .sheet th.th-open { color: var(--green); }
+  .sheet .mark-wait { color: #9aa3ad; }
+  .sheet td.rate { color: var(--ink-3); font-size: 13px; }
+  .sheet-empty td { color: var(--ink-3); padding: 28px 14px !important; }
+  .add-form td { padding: 8px 14px; }
+  .add-form .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .add-form .input { width: auto; padding: 7px 10px; }
+  .add-form .msg { color: var(--red); font-size: 13px; }
+  .dropzone.drag { border-color: var(--primary); background: var(--primary-soft); }
+  .dropzone .file-name { margin-top: 8px; font-weight: 600; color: var(--ink); }
+  .form-error { color: var(--red); background: var(--red-soft); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+
+  @media (max-width: 600px) {
+    .app-header { padding: 0 14px; }
+    .user > span:not(.role-tag) { display: none; }
+    .page { padding: 20px 14px 40px; }
+    .demo-logins .grid2 { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 連線中 ============ -->
+<section class="view show" id="v-loading">
+  <div class="login-wrap"><p style="color:var(--ink-3)">連線中…</p></div>
+</section>
+
+<!-- ============ 找不到後端 ============ -->
+<section class="view" id="v-offline">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">!</div>
+      <h1>無法連到後端</h1>
+      <p>這個頁面需要 Java 後端。請在 <code>backend/</code> 執行 <code>.\mvnw.cmd spring-boot:run</code>，再開啟 <code>http://localhost:8080</code>。</p>
+      <a class="btn btn-outline" href="index.html">改看介面原型</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 登入 ============ -->
+<section class="view" id="v-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">✓</div>
+      <h1>課堂點名系統</h1>
+      <p>學生與教師皆使用中大 Portal 帳號登入</p>
+      <div class="alert" role="alert">
+        <b>登入失敗</b><br>
+        授權已取消，或 Portal 暫時無法完成登入。請再試一次。
+      </div>
+      <a class="btn btn-primary" href="auth/login" data-portal-login>以中大 Portal 登入</a>
+      <div class="portal-note" data-portal-note hidden>尚未設定 Portal client id，目前無法使用 Portal 登入，請改用下方的本機展示登入。</div>
+      <div class="login-foot">登入後將依身分進入學生或教師頁面</div>
+
+      <div class="demo-logins" data-demo-logins hidden>
+        <b>本機展示登入（開發用）</b>
+        <div class="grid2">
+          <a class="btn btn-outline" href="auth/demo-login?as=student">學生：王小明</a>
+          <a class="btn btn-outline" href="auth/demo-login?as=student2">學生：林小美</a>
+          <a class="btn btn-outline" href="auth/demo-login?as=outsider">學生：李旁聽（不在名單）</a>
+          <a class="btn btn-outline" href="auth/demo-login?as=teacher">教師：陳老師</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 學生：我的課程 ============ -->
+<section class="view" id="v-student">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">✓</div>課堂點名系統</div>
+    <div class="user">
+      <span class="role-tag">學生</span>
+      <span data-user-label></span>
+      <button class="role-switch" type="button" data-switch-role="teacher" hidden>切換到教師</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-logout>登出</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>我的課程</h1>
+        <p>教師開放點名時，直接在課程卡片按「簽到」</p>
+      </div>
+    </div>
+
+    <div class="demo-panel" data-location-panel hidden>
+      <label for="location-mode">示範定位</label>
+      <select class="input" id="location-mode" data-location-mode>
+        <option value="device">使用裝置定位</option>
+        <option value="inside">模擬：在本次教室內</option>
+        <option value="outside">模擬：在教室外約 150 公尺</option>
+        <option value="inaccurate">模擬：定位誤差 120 公尺</option>
+      </select>
+      <div class="help">本機展示模式才會出現。電腦的定位常常不夠準，可以改用模擬位置測試各種結果；後端一樣會驗證距離與精度。</div>
+    </div>
+
+    <div class="grid" data-student-courses></div>
+    <div data-student-archived hidden>
+      <div class="section-title">已封存課程</div>
+      <div class="grid" data-student-archived-grid></div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ 教師：我的授課課程 ============ -->
+<section class="view" id="v-teacher">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">✓</div>課堂點名系統</div>
+    <div class="user">
+      <span class="role-tag">教師</span>
+      <span data-user-label></span>
+      <button class="role-switch" type="button" data-switch-role="student" hidden>切換到學生</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-logout>登出</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>我的授課課程</h1>
+        <p>依最近一次發起點名時間排序</p>
+      </div>
+    </div>
+    <div class="grid" data-teacher-courses></div>
+    <div data-teacher-archived hidden>
+      <div class="section-title">已封存課程</div>
+      <div class="grid" data-teacher-archived-grid></div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ 教師：課程詳情（查看／編輯） ============ -->
+<section class="view" id="v-detail">
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">✓</div>課堂點名系統</div>
+    <div class="user">
+      <span class="role-tag">教師</span>
+      <span data-user-label></span>
+      <button class="btn btn-ghost btn-sm" type="button" data-logout>登出</button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="crumb"><a href="#" data-go-home>我的授課課程</a> / <span data-detail-crumb></span></div>
+    <div class="page-head">
+      <div>
+        <h1 data-detail-title></h1>
+        <p data-detail-meta></p>
+      </div>
+      <div class="toolbar" data-toolbar-view>
+        <button class="btn btn-outline" type="button" data-edit>編輯</button>
+        <button class="btn btn-outline" type="button" data-import>匯入</button>
+        <button class="btn btn-outline" type="button" data-export>產出報表</button>
+        <button class="btn btn-danger-outline" type="button" data-archive>封存</button>
+      </div>
+      <div class="toolbar" data-toolbar-edit hidden>
+        <button class="btn btn-primary" type="button" data-edit-done>完成</button>
+      </div>
+    </div>
+
+    <div class="notice notice-live" data-notice-live hidden>
+      <span data-notice-live-text></span>
+      <button class="btn btn-danger-outline btn-sm" type="button" data-detail-close>關閉點名</button>
+    </div>
+    <div class="notice notice-archived" data-notice-archived hidden></div>
+    <div class="notice" data-notice-result hidden></div>
+    <div class="edit-banner" data-edit-banner hidden>
+      <span>編輯模式：可新增、移出（可復原）學生，或作廢誤開的點名場次。既有出席紀錄會保留；不提供補登。</span>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>點名表</h2>
+        <label class="toggle"><input type="checkbox" data-show-removed checked> 顯示已移出的學生</label>
+      </div>
+      <div class="table-wrap">
+        <table class="sheet">
+          <thead data-sheet-head></thead>
+          <tbody data-sheet-body></tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span><b class="mark-ok">✓</b> 已簽到</span>
+        <span><b class="mark-no">×</b> 未簽到</span>
+        <span><b class="mark-na">—</b> 當次不在名單（不適用）</span>
+        <span><span class="tag-removed" style="margin:0">已移出</span> 已移出課程，紀錄保留</span>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ 浮窗 ============ -->
+
+<!-- 學生：出席紀錄 -->
+<div class="overlay" id="m-history">
+  <div class="modal wide" role="dialog" aria-labelledby="m-history-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="m-history-title"></h2>
+        <p data-history-subtitle></p>
+      </div>
+      <button class="icon-btn modal-close" type="button" aria-label="關閉" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <table class="history">
+        <thead><tr><th>日期</th><th>結果</th><th>簽到時間</th></tr></thead>
+        <tbody data-history-body></tbody>
+      </table>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal>關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教師：建立課程 -->
+<div class="overlay" id="m-create">
+  <form class="modal" role="dialog" aria-labelledby="m-create-title" data-create-form>
+    <div class="modal-head">
+      <div>
+        <h2 id="m-create-title">建立課程</h2>
+        <p>建立後可在課程頁匯入或編輯名單</p>
+      </div>
+      <button class="icon-btn modal-close" type="button" aria-label="關閉" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="c-name">課程名稱</label>
+        <input class="input" id="c-name" maxlength="60" required placeholder="例如：系統分析與設計" data-create-name>
+      </div>
+      <div class="field">
+        <label for="c-schedule">上課時間（選填）</label>
+        <input class="input" id="c-schedule" maxlength="40" placeholder="例如：週三 2–4 節" data-create-schedule>
+      </div>
+      <div class="field">
+        <label for="c-building">預設教室</label>
+        <div class="row2">
+          <select class="input" id="c-building" required data-create-building></select>
+          <input class="input" maxlength="20" placeholder="教室編號（選填），例如 I2-301" aria-label="教室編號" data-create-room>
+        </div>
+        <div class="help">每次開啟點名時會先帶入預設教室，可再調整。簽到範圍以館舍中心 60 公尺內為準。</div>
+      </div>
+      <div class="form-error" data-create-error hidden></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal>取消</button>
+      <button class="btn btn-primary" type="submit">建立課程</button>
+    </div>
+  </form>
+</div>
+
+<!-- 教師：開啟點名 -->
+<div class="overlay" id="m-open">
+  <form class="modal" role="dialog" aria-labelledby="m-open-title" data-open-form>
+    <div class="modal-head">
+      <div>
+        <h2 id="m-open-title"></h2>
+        <p data-open-subtitle></p>
+      </div>
+      <button class="icon-btn modal-close" type="button" aria-label="關閉" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="o-building">本次上課地點</label>
+        <div class="row2">
+          <select class="input" id="o-building" data-open-building></select>
+          <input class="input" maxlength="20" placeholder="教室編號（選填）" aria-label="教室編號" data-open-room>
+        </div>
+        <div class="help">已帶入課程預設教室；若今天換教室，請在這裡調整。點名期間名單會暫停修改。</div>
+      </div>
+      <div class="form-error" data-open-error hidden></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal>取消</button>
+      <button class="btn btn-primary" type="submit">開始點名</button>
+    </div>
+  </form>
+</div>
+
+<!-- 教師：作廢點名場次 -->
+<div class="overlay" id="m-void">
+  <div class="modal" role="dialog" aria-labelledby="m-void-title">
+    <div class="modal-head">
+      <div><h2 id="m-void-title">作廢這場點名？</h2></div>
+      <button class="icon-btn modal-close" type="button" aria-label="關閉" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <div class="warn-box">
+        作廢會刪除這個場次，以及場次內所有簽到紀錄，無法復原。
+        <dl>
+          <dt>課程</dt><dd data-void-course></dd>
+          <dt>場次</dt><dd data-void-time></dd>
+          <dt>受影響紀錄</dt><dd data-void-count></dd>
+        </dl>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal>取消</button>
+      <button class="btn btn-danger" type="button" data-void-confirm>確認作廢</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教師：匯入名單 -->
+<div class="overlay" id="m-import">
+  <form class="modal wide" role="dialog" aria-labelledby="m-import-title" data-import-form>
+    <div class="modal-head">
+      <div>
+        <h2 id="m-import-title">匯入修課名單</h2>
+        <p>Excel（.xlsx）或 CSV，欄位：學號、姓名（學號以文字比對，保留前導零）</p>
+      </div>
+      <button class="icon-btn modal-close" type="button" aria-label="關閉" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" data-dropzone>
+        把 Excel 檔拖到這裡，或
+        <div><button class="btn btn-outline btn-sm" type="button" data-pick-file>選擇檔案</button></div>
+        <div class="file-name" data-file-name hidden></div>
+        <input type="file" accept=".xlsx,.csv" hidden data-file-input>
+      </div>
+      <div class="field">
+        <label>匯入方式</label>
+        <div class="choice">
+          <label><input type="radio" name="import-mode" value="merge" checked><b>合併</b>
+            <small>加入檔案中的學生，原名單中沒出現的學生仍保留</small></label>
+          <label><input type="radio" name="import-mode" value="replace"><b>覆蓋</b>
+            <small>以檔案為目前名單，未出現的學生會被移出課程</small></label>
+        </div>
+        <div class="help">兩種方式都會保留既有場次的名單與出席紀錄</div>
+      </div>
+      <div class="form-error" data-import-error hidden></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal>取消</button>
+      <button class="btn btn-primary" type="submit" data-import-submit disabled>匯入</button>
+    </div>
+  </form>
+</div>
+
+<!-- 教師：移出學生 -->
+<div class="overlay" id="m-remove">
+  <div class="modal" role="dialog" aria-labelledby="m-remove-title">
+    <div class="modal-head">
+      <div><h2 id="m-remove-title"></h2></div>
+      <button class="icon-btn modal-close" type="button" aria-label="關閉" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 10px;color:var(--ink-2);font-size:14px" data-remove-text></p>
+      <div class="warn-box" style="background:var(--primary-soft);border-color:#c9daf1;color:var(--primary)">
+        資料不會刪除：已開過的場次與出席紀錄都會保留，點名表會以灰色「已移出」標示。之後可在編輯模式按「復原」把學生加回課程。
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal>取消</button>
+      <button class="btn btn-danger" type="button" data-remove-confirm>移出學生</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教師：封存課程 -->
+<div class="overlay" id="m-archive">
+  <div class="modal" role="dialog" aria-labelledby="m-archive-title">
+    <div class="modal-head">
+      <div><h2 id="m-archive-title"></h2></div>
+      <button class="icon-btn modal-close" type="button" aria-label="關閉" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0;color:var(--ink-2);font-size:14px">封存後課程不能再開啟點名，也不能修改名單。學生端的課程卡片會變成灰色，仍可查看歷史紀錄。</p>
+      <div class="form-error" data-archive-error hidden style="margin-top:12px"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close-modal>取消</button>
+      <button class="btn btn-danger" type="button" data-archive-confirm>封存課程</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
