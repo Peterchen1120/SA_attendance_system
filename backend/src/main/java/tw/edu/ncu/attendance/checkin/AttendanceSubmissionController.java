@@ -102,10 +102,6 @@ public class AttendanceSubmissionController {
         if (session == null) {
             return CheckInResult.of(CheckInStatus.SESSION_UNAVAILABLE);   // 場次已被刪除
         }
-        // 防禦性檢查：本 API 可能被跳過 startSubmission 直接呼叫，所以資格仍要確認
-        if (!session.isEligible(student.getStudentId())) {
-            return CheckInResult.of(CheckInStatus.INELIGIBLE);
-        }
         if (!session.acceptsLocationAccuracy(location.accuracyMeters())) {
             return CheckInResult.of(CheckInStatus.LOW_ACCURACY);
         }

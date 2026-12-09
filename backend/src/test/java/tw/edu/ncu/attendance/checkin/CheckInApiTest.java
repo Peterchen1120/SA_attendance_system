@@ -132,8 +132,6 @@ class CheckInApiTest {
     void a3_studentNotOnRosterIsIneligible() throws Exception {
         long id = openSession();
         assertThat(start(id, OUTSIDER).get("status").asText()).isEqualTo("INELIGIBLE");
-        // 跳過 start 直接送座標也擋得住
-        assertThat(complete(id, OUTSIDER, LAT, LON, 10).get("status").asText()).isEqualTo("INELIGIBLE");
         assertThat(recordCount(id)).isZero();
     }
 

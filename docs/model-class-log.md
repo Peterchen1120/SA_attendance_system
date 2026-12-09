@@ -104,7 +104,6 @@ CRC 4 **AttendancePage**（boundary）對應的是 `index.html` 的學生「我�
   - 屬性多了 `openedAt: LocalDateTime`（開放時間）和 `classroomName: String`（D5 已列為選擇性）。
   - 多了一個操作 `distanceToClassroom(latitude, longitude): double`，算回報位置到教室的距離，`isWithinAllowedArea` 會用到。可以在 CD 上畫成私有操作 `- distanceToClassroom()`，或不畫。
   - `recordCheckIn` 的參數是 `(student: Student, checkedInAt: LocalDateTime)`，簽到時間取到秒。
-- [ ] **CRC 5 AttendanceSubmissionController**：`completeSubmission` 一開始也會檢查 `isEligible`。D6 之後，儲存時不需要「因為名單可能改變」而重新檢查；這裡的檢查是因為 API 可能被跳過 `startSubmission` 直接呼叫，屬於防禦性檢查。可以在 CRC 5 加一句「completeSubmission 也確認資格，防止跳過第一步直接送出」，或不寫進文件。
 - [ ] **CRC 6 CourseRoster**：多了和 Course 的關聯（見上表），要看 Course 畫不畫。成員從「學號清單」變成 `RosterMember`（學號、姓名、移出時間），`contains()` 只算目前在名單上的學生。CRC 6 的責任可以補一句「移出學生時保留紀錄，可復原」（教師端功能，不影響 UC-01）。
 - [ ] **CRC 2 AttendanceSession（2026-12-09 新增）**：多了屬性 `expectedStudentIds: String [0..*]`，開放時從名單複製，只給點名表顯示「當次不在名單」用。`isEligible` 仍然查 CourseRoster（D6 不變）。CD 可以不畫這個屬性；如果畫，圖說要寫明它不參與資格判斷。
 - [ ] **Course（如果決定要畫）**：多了 `schedule`（上課時間，只顯示用）、`term`（學期）、`archivedAt`（封存時間）。封存後不能開啟點名、不能改名單。
